@@ -12,9 +12,11 @@ def calculate_aits(clarity, authenticity, actionability):
     aits = round(((raw_score - 3) / 6.0) * 9.0 + 1.0, 1)
     return aits
 
-def init_and_seed_db(target_db_path=None):
-    db_file = target_db_path or DB_PATH
-    conn = sqlite3.connect(db_file)
+def init_and_seed_db(target_db_path=None, conn=None):
+    if conn is None:
+        db_file = target_db_path or DB_PATH
+        conn = sqlite3.connect(db_file)
+
     cursor = conn.cursor()
 
     # Execute schema
@@ -23,7 +25,8 @@ def init_and_seed_db(target_db_path=None):
 
     # Check if already seeded
     cursor.execute("SELECT COUNT(*) FROM messages")
-    count = cursor.fetchone()[0]
+    row = cursor.fetchone()
+    count = row[0] if row else 0
 
     if count > 0:
         print("Database already contains data. Clearing and re-seeding for clean state...")

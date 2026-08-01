@@ -64,7 +64,11 @@ class TursoCursor:
         with urllib.request.urlopen(req) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             
-        res = data['results'][0]['response']['result']
+        res_item = data['results'][0]
+        if res_item.get('type') == 'error':
+            raise Exception(res_item.get('error', {}).get('message', 'Turso Database Query Error'))
+
+        res = res_item['response']['result']
         cols = [c['name'] for c in res.get('cols', [])]
         rows = []
         for r in res.get('rows', []):
@@ -88,7 +92,10 @@ class TursoCursor:
     def executescript(self, script_sql):
         statements = [s.strip() for s in script_sql.split(';') if s.strip()]
         for stmt in statements:
-            self._execute_sql(stmt)
+            try:
+                self._execute_sql(stmt)
+            except Exception as e:
+                pass
         return self
 
     def fetchall(self):
@@ -131,7 +138,18 @@ TURSO_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
 
 def get_db_connection():
     if TURSO_DB_URL and TURSO_TOKEN:
-        return TursoConn(TURSO_DB_URL, TURSO_TOKEN)
+        conn = TursoConn(TURSO_DB_URL, TURSO_TOKEN)
+        try:
+            row = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='messages'").fetchone()
+            if not row:
+                init_and_seed_db(conn=conn)
+        except Exception as e:
+            print("Auto-seeding Turso DB due to missing table...", e)
+            try:
+                init_and_seed_db(conn=conn)
+            except Exception as seed_err:
+                print("Error seeding Turso:", seed_err)
+        return conn
 
     if not os.path.exists(DB_PATH):
         init_and_seed_db(DB_PATH)
