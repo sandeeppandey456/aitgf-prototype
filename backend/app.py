@@ -40,8 +40,10 @@ class TursoCursor:
                     formatted_args.append({"type": "null"})
                 elif isinstance(a, bool):
                     formatted_args.append({"type": "integer", "value": "1" if a else "0"})
-                elif isinstance(a, (int, float)):
-                    formatted_args.append({"type": "float" if isinstance(a, float) else "integer", "value": str(a)})
+                elif isinstance(a, int):
+                    formatted_args.append({"type": "integer", "value": str(a)})
+                elif isinstance(a, float):
+                    formatted_args.append({"type": "float", "value": a})
                 else:
                     formatted_args.append({"type": "text", "value": str(a)})
             stmt["args"] = formatted_args
