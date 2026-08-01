@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build and Distribution
+dist/
+frontend/dist/
+.vercel/
+build/
+
+# Python Cache & Virtual Environments
+__pycache__/
+backend/__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+
+# SQLite Databases & Temporary Files
+*.db
+backend/aitgf.db
+backend/brief_text.txt
+brief_text.txt
+
+# Logs & System Files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db

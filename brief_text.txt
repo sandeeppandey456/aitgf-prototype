@@ -1,0 +1,622 @@
+
+
+AITGF Prototype
+Developer-Ready Build Brief
+AI-IC Trust and Governance Framework
+Researcher
+Dr. Mehrazun Neesa Haque
+Post-Doctoral Fellow, ICSSR 2023
+Dept. of Journalism & Mass Communication, BHU
+Document Purpose
+Complete developer handoff brief
+Includes: user flows, screen specs,
+score formula, sample data, visual guide
+
+
+
+Section 1 — What You Are Building and Why
+This document is the complete handoff brief for building the AITGF prototype — the AI-IC Trust and Governance Framework. It is a semi-functional academic prototype, not enterprise software. Every decision in this brief has been made to keep the build small, fast, and demonstrable while generating genuine research data for a post-doctoral thesis in corporate communication.
+
+One-sentence description for the developer
+A simple web app where a communication manager posts internal messages, employees rate them on three dimensions, the system calculates a trust score, and a dashboard shows trends — all tagged with governance tiers (Tier A / B / C) that classify how much human oversight each message type requires.
+
+1.1 What the prototype is NOT
+NOT this
+IS this
+Enterprise HR software
+Academic research tool
+Employee surveillance system
+Employee voice / feedback system
+Real-time AI/NLP engine
+Simple score calculation (basic maths)
+Production-grade security
+No login required — dummy data fine
+Slack / Teams integration
+Standalone web app
+Mobile app
+Desktop browser only
+
+1.2 Recommended technology stack
+Layer
+Recommended tool
+Why
+Frontend
+React (Vite) or plain HTML/CSS/JS
+Whichever your friend is fastest in
+Backend
+Flask (Python) or Node/Express
+Flask preferred — simpler for academic prototype
+Database
+SQLite (local file) or Firebase Firestore
+SQLite = zero setup; Firebase = easy live sharing
+Charts
+Chart.js or Recharts
+Both free, well-documented, no API key needed
+Hosting (optional)
+Render.com free tier or Vercel
+Free, one-click deploy for demo purposes
+
+Build time estimate The scope is deliberately small. Screens 1–4 are the core; Screen 5 (Governance Audit) is optional and can be added later.
+
+
+Section 2 — The AITS Score Formula (Exact)
+This is the only calculation in the entire prototype. It must be implemented exactly as described here so that scores are consistent across all four case study companies in the research.
+
+2.1 Input — what the employee rates
+Dimension
+What it measures
+Rating options
+UI suggestion
+Clarity
+Is the message easy to understand?
+1 = Poor  /  2 = Moderate  /  3 = Clear
+Three buttons labelled Poor / OK / Clear
+Authenticity
+Does the message feel human and genuine?
+1 = Robotic  /  2 = Neutral  /  3 = Genuine
+Three buttons labelled Robotic / Neutral / Genuine
+Actionability
+Does the message tell me what to do next?
+1 = Unclear  /  2 = Partial  /  3 = Clear
+Three buttons labelled Unclear / Partial / Clear
+
+2.2 The formula — step by step
+AITS Formula
+Step 1: Add the three ratings together.  Raw Score = Clarity + Authenticity + Actionability  (minimum = 3, maximum = 9)  Step 2: Convert to a 1–10 scale.  AITS = Round( ((Raw Score − 3) / 6) × 9 + 1 , 1 )  Example: Employee rates Clarity=3, Authenticity=2, Actionability=3.  Raw Score = 8.  AITS = Round( ((8−3)/6)×9+1 , 1 ) = Round( (5/6)×9+1 , 1 ) = Round( 7.5+1 , 1 ) = 8.5
+
+When multiple employees rate the same message, calculate the AITS for each respondent individually and then take the simple average. For example if three employees give AITS scores of 8.5, 6.0, and 7.5 — the message AITS = (8.5+6.0+7.5)/3 = 7.3.
+
+2.3 Threshold rules — what triggers what
+AITS range
+Status label
+System action
+7.0 – 10.0
+Trusted (green)
+No action. Display green indicator on dashboard.
+5.0 – 6.9
+Moderate (amber)
+Amber indicator. Flag for communication manager's optional review.
+Below 5.0
+At Risk (red)
+Red indicator. System automatically marks message for mandatory human review. Display in Flagged Messages archive.
+
+2.4 Micro-reaction tags (optional — no score impact)
+After submitting the three-dimension rating, employees can optionally select one or more reaction tags. These do NOT affect the AITS score. They appear as a simple word cloud / frequency count on the dashboard for qualitative insight only.
+Positive reactions
+Neutral reactions
+Negative reactions
+Helpful
+Informative
+Too Robotic
+Human-Like
+Neutral
+Confusing
+Clear
+Expected
+Too Long
+Motivating
+—
+Impersonal
+
+
+Section 3 — Complete User Flow (Screen to Screen)
+This section tells the developer exactly how the screens connect. There are two journeys — the Communication Manager journey and the Employee journey — that converge on the same dashboard.
+
+3.1 Communication Manager journey
+
+1
+Welcome Screen
+User selects role: Communication Manager. Clicks Enter.
+Manager
+
+2
+Post Message
+Manager fills in message form (title, body, department, category, HOP Tier, AI Role, priority). Clicks Publish.
+Manager
+
+3
+Message Published
+System saves message to database. Assigns message a unique ID. Dashboard updates immediately.
+System
+
+4
+View Dashboard
+Manager sees updated Pulse Dashboard — AITS trend, category analytics, HOP distribution, flagged messages.
+Manager
+
+5
+Review Flagged Messages
+Manager clicks any red-flagged message to see full detail, ratings breakdown, and employee reactions.
+Manager
+
+3.2 Employee journey
+
+1
+Welcome Screen
+Employee selects role: Employee. Clicks Enter.
+Employee
+
+2
+Message Feed
+Employee sees list of messages posted to their department. Each message shows title, category, HOP Tier badge, AI Role badge.
+Employee
+
+3
+Read Message
+Employee opens a message. Reads full body. Sees HOP Tier and AI Role clearly labelled.
+Employee
+
+4
+Rate Message
+Employee taps 3 rating buttons (Clarity / Authenticity / Actionability). Optionally selects reaction tags. Clicks Submit Feedback.
+Employee
+
+5
+Acknowledgement
+System shows: Thank you. Your feedback has been recorded. Returns to message feed.
+System
+
+3.3 Observer / Admin journey (optional)
+The Observer role sees the full dashboard in read-only mode — no posting, no rating. This role is for the researcher (Dr. Haque) during field visits to demonstrate the prototype. No additional screens needed — just disable the Publish and Submit buttons.
+
+3.4 Navigation map
+From screen
+User action
+Goes to
+Screen 1 — Welcome
+Select Manager + Enter
+Screen 2 — Post Message
+Screen 1 — Welcome
+Select Employee + Enter
+Screen 3 — Message Feed & Rating
+Screen 1 — Welcome
+Select Observer + Enter
+Screen 4 — Dashboard (read-only)
+Screen 2 — Post Message
+Click Publish
+Screen 4 — Dashboard (updated)
+Screen 2 — Post Message
+Click Save Draft
+Screen 2 — stays, draft saved
+Screen 3 — Message Rating
+Click Submit Feedback
+Acknowledgement → returns to feed
+Screen 4 — Dashboard
+Click flagged message
+Screen 5 — Governance Audit detail
+Any screen
+Click Home/Logo
+Screen 1 — Welcome
+
+
+Section 4 — Screen-by-Screen Specifications
+Each screen specification lists exactly what must appear and the interaction logic. The developer does not need to design — just build these elements in the cleanest, simplest layout possible.
+
+Screen 1
+Welcome / Entry Screen
+Role: All roles
+• App title: AITGF — AI-IC Trust and Governance Framework
+• One-line subtitle: A responsible communication governance prototype
+• Three role buttons (equal size): Communication Manager / Employee / Observer
+• Small text below: 'This is an academic prototype for research purposes only'
+• No login, no password, no authentication required
+• Clicking a role sets a session variable (role) and navigates to the correct next screen
+
+Screen 2
+Post Message Interface
+Role: Communication Manager only
+• Field 1 — Message Title: text input, max 100 characters
+• Field 2 — Message Body: large textarea, min 5 lines visible
+• Field 3 — Department: dropdown [HR / Operations / Editorial / Academic / Clinical / Field]
+• Field 4 — Message Category: dropdown [HR Update / Policy / Operational / Crisis / Team Announcement / Editorial]
+• Field 5 — HOP Tier: dropdown [Tier A — AI Autonomous / Tier B — AI Assisted, Human Approved / Tier C — Human Led Only]
+• Field 6 — AI Role toggle: two states only — AI-Assisted (blue) / Human-Led (green)
+• Field 7 — Priority: dropdown [High / Medium / Low]
+• Three buttons: Publish Message (primary) / Save Draft / Preview
+• On Publish: save to DB, assign unique message ID, timestamp, redirect to Dashboard
+
+Screen 3
+Employee Message View & Rating
+Role: Employee only
+• Top bar: shows Message Title, Department, Date, Category pill, HOP Tier badge, AI Role badge, Priority dot
+• HOP Tier badge colours: Tier A = blue / Tier B = amber / Tier C = red
+• AI Role badge: AI-Assisted = blue / Human-Led = green
+• Message body: full text displayed clearly, readable font, good line spacing
+• --- RATING SECTION BELOW MESSAGE ---
+• Label: 'How would you rate this communication?'
+• Dimension 1 — Clarity: three buttons [1 Poor / 2 Moderate / 3 Clear] — only one selectable
+• Dimension 2 — Authenticity: three buttons [1 Robotic / 2 Neutral / 3 Genuine] — only one selectable
+• Dimension 3 — Actionability: three buttons [1 Unclear / 2 Partial / 3 Clear] — only one selectable
+• Optional reactions: multi-select chips [Helpful / Confusing / Too Robotic / Human-Like / Clear / Impersonal / Motivating / Informative]
+• Submit Feedback button — disabled until all three dimensions are rated
+• On Submit: save rating to DB, calculate AITS, show acknowledgement message, return to feed
+
+Screen 4
+Voice-IC Pulse Dashboard
+Role: Manager + Observer (read-only for Observer)
+• PANEL 1 — AITS Overview: three KPI cards showing (a) Overall AITS this week, (b) Total messages rated, (c) Messages flagged (red). Below cards: a simple line chart of average AITS by day for last 7 days.
+• PANEL 2 — Message Category Analytics: bar chart showing average AITS per category (HR / Policy / Crisis / Operational / Editorial / Team). Bars colour-coded green/amber/red by score.
+• PANEL 3 — Communication Risk Alerts: a simple list of all messages with AITS below 5.0. Each row shows: message title, category, AITS score, date. Clicking a row goes to Screen 5.
+• PANEL 4 — HOP Governance Distribution: donut/pie chart showing percentage of messages in Tier A vs Tier B vs Tier C. Legend with counts.
+• PANEL 5 — AI vs Human: simple two-bar or two-segment display showing % AI-Assisted vs % Human-Led messages published.
+• PANEL 6 — Reaction Snapshot: horizontal bar chart or simple word frequency of reaction tags. No NLP needed — just count occurrences of each tag.
+
+Screen 5
+Governance & Audit View — Optional
+Role: Manager + Observer
+• HOP Policy reference panel: three boxes side by side showing Tier A / B / C definitions in plain text
+• AI Communication Guidelines: 4–5 bullet points (e.g. Crisis communication requires human oversight / AI-assisted messages must be disclosed)
+• Flagged Message Archive: table of all red-flagged messages — Message Title / Category / AITS / Date / HOP Tier — with option to mark as Reviewed
+• Export button (optional): download flagged messages list as CSV for researcher analysis
+
+
+Section 5 — Sample Data Specification
+The prototype must launch with pre-loaded sample data so it does not look empty during demonstrations. This data is drawn from the four case study sectors of the research: Agriculture (ITC), Education (upGrad), Healthcare (Apollo), and Media (The Hindu Group). Use these exact messages — they have been designed to represent realistic AI-mediated internal communications in each sector.
+
+5.1 Pre-loaded sample messages (10 messages)
+#
+Title
+Category
+Department
+HOP Tier
+AI Role
+Priority
+Pre-set AITS
+1
+Q3 Crop Advisory — Kharif Season
+Operational
+Field
+Tier A
+AI-Assisted
+High
+7.2
+2
+Annual Leave Policy Update 2025
+HR Update
+HR
+Tier B
+AI-Assisted
+Medium
+6.4
+3
+Team Stand-up Reminder — Monday
+Team Announcement
+Operations
+Tier A
+AI-Assisted
+Low
+8.1
+4
+Code Red — Server Downtime Alert
+Crisis
+Editorial
+Tier C
+Human-Led
+High
+8.8
+5
+Performance Review Cycle Opens
+HR Update
+HR
+Tier C
+Human-Led
+High
+4.2
+6
+New Nurse Scheduling Protocol
+Policy
+Clinical
+Tier B
+AI-Assisted
+Medium
+5.9
+7
+Editorial Style Guide — AI Content
+Policy
+Editorial
+Tier B
+Human-Led
+Medium
+7.5
+8
+Employee Wellness Check-In
+HR Update
+HR
+Tier C
+Human-Led
+Low
+3.8
+9
+Agri Field Visit Schedule — October
+Operational
+Field
+Tier A
+AI-Assisted
+Medium
+7.9
+10
+Digital Upskilling Programme Launch
+Team Announcement
+Academic
+Tier B
+AI-Assisted
+High
+6.8
+
+Note: Messages 5 and 8 are intentionally low-scoring (below 5.0) so the Risk Alerts panel and Flagged Messages archive are populated from launch. This makes the dashboard demonstration immediately meaningful.
+
+5.2 Sample message bodies — copy these exactly
+Message 1 — Q3 Crop Advisory (Field / Tier A / AI-Assisted)
+As per current soil moisture analysis and IMD rainfall forecast data for your district, the recommended sowing window for Kharif paddy is 15–25 July. Seed treatment with Carbendazim 2g/kg is advised. For queries contact your nearest Krishi Mitra field officer. [AI-Assisted Communication]
+
+Message 5 — Performance Review Cycle (HR / Tier C / Human-Led) — intentionally low scoring
+Your annual performance review has been initiated. Please complete your self-assessment form by 30 July. Your manager will schedule a review meeting shortly. Scores will be used for promotion and increment decisions. Login to the HR portal to begin.
+
+Message 8 — Employee Wellness Check-In (HR / Tier C / Human-Led) — intentionally low scoring
+This is your monthly wellness check-in reminder. Please rate your current stress level on the portal. Your responses are used to improve organizational wellbeing programs. The survey takes 2 minutes. Results are reviewed by HR leadership.
+
+Develop similar 2–3 sentence bodies for the remaining 7 messages, following the same pattern — professional, realistic, organizational tone appropriate to each sector.
+
+
+Section 6 — Visual Design Direction
+The interface must look professional, minimal, and academic — not like a startup product or a corporate HR tool. Think of the visual language of a clean research report: white space, clear typography, muted institutional colours. The goal is that when the researcher demonstrates this to a company's communication director, it looks credible and serious.
+
+6.1 Colour palette
+Colour
+Hex code
+Use case
+Notes
+Primary Navy
+#1F3864
+App header, section headings
+Trust and authority — academic feel
+Primary Blue
+#2E6DA4
+Buttons, links, Tier A badge
+Active, informational elements
+Trusted Green
+#1D9E75
+AITS green status, Human-Led badge
+Positive trust indicator
+Amber
+#BA7517
+AITS amber status, Tier B badge
+Caution / moderate
+Risk Red
+#A32D2D
+AITS red status, Tier C badge, alerts
+Risk / flagged / human-required
+Light Gray
+#F2F4F7
+Card backgrounds, alternating table rows
+Surface / secondary background
+White
+#FFFFFF
+Primary background, cards
+Clean base
+Text Dark
+#1A1A2E
+Primary body text
+High contrast
+Text Muted
+#555555
+Secondary labels, metadata
+Reduced emphasis
+
+6.2 Typography
+Element
+Specification
+Example use
+App title / H1
+24px, weight 600, navy
+AITGF header
+Section heading / H2
+18px, weight 500, navy
+Panel titles on dashboard
+Card label
+13px, weight 500, muted, uppercase
+KPI card labels
+KPI number
+28px, weight 600, dark
+AITS score display
+Body / message text
+15px, weight 400, dark, line-height 1.7
+Message body in Screen 3
+Button text
+14px, weight 500
+All action buttons
+Badge / pill text
+11px, weight 500, uppercase
+HOP Tier and AI Role badges
+
+Recommended font: Inter (Google Fonts, free). Fallback: Arial or system-ui. Do not use decorative fonts anywhere.
+
+6.3 Component patterns
+Cards: white background, 0.5px light border, 12px border radius, 16px internal padding, no drop shadows
+Buttons (primary): navy background, white text, 8px border radius, no gradient
+Buttons (secondary): white background, navy border, navy text — for less important actions
+Rating buttons: three equal-width buttons in a row, inactive = light gray outline, active = filled with the relevant tier colour
+HOP Tier badges: pill shape, 11px uppercase text — Tier A blue / Tier B amber / Tier C red
+AI Role badge: pill shape — AI-Assisted in blue / Human-Led in green
+Priority dot: small circle 8px — High = red / Medium = amber / Low = green
+Charts: flat colours matching the palette above, no 3D, no gradients, minimal gridlines
+Navigation: simple top nav bar with app logo left, role label right, home link — no sidebar needed
+
+6.4 Reference aesthetic
+Look at these existing tools for visual direction — not to copy them but to match their professional restraint: Notion (clean white cards), Linear (crisp labels and badges), any academic journal website. The prototype should feel like a well-designed research tool, not a Silicon Valley product.
+
+
+Section 7 — Database Schema (Simple)
+The database has three tables. This is deliberately minimal — a junior developer or AI engineer can build this in SQLite in under an hour.
+
+Table 1 — messages
+Column
+Type
+Required
+Description
+message_id
+TEXT (UUID)
+Yes
+Auto-generated unique identifier
+title
+TEXT
+Yes
+Message title (max 100 chars)
+body
+TEXT
+Yes
+Full message text
+department
+TEXT
+Yes
+One of 6 departments
+category
+TEXT
+Yes
+One of 6 categories
+hop_tier
+TEXT
+Yes
+TierA / TierB / TierC
+ai_role
+TEXT
+Yes
+AI-Assisted / Human-Led
+priority
+TEXT
+Yes
+High / Medium / Low
+published_at
+DATETIME
+Yes
+Auto-set on publish
+status
+TEXT
+Yes
+Published / Draft
+
+Table 2 — ratings
+Column
+Type
+Required
+Description
+rating_id
+TEXT (UUID)
+Yes
+Auto-generated
+message_id
+TEXT
+Yes
+Foreign key → messages
+clarity
+INTEGER
+Yes
+1, 2, or 3
+authenticity
+INTEGER
+Yes
+1, 2, or 3
+actionability
+INTEGER
+Yes
+1, 2, or 3
+aits_score
+DECIMAL
+Yes
+Calculated on submit — stored for fast querying
+reactions
+TEXT
+No
+Comma-separated reaction tags e.g. Helpful,Clear
+rated_at
+DATETIME
+Yes
+Auto-set on submit
+
+
+
+
+Table 3 — flags
+Column
+Type
+Required
+Description
+flag_id
+TEXT (UUID)
+Yes
+Auto-generated
+message_id
+TEXT
+Yes
+Foreign key → messages
+aits_at_flag
+DECIMAL
+Yes
+AITS score that triggered the flag
+flagged_at
+DATETIME
+Yes
+Auto-set when AITS drops below 5.0
+reviewed
+BOOLEAN
+Yes
+Default false. Manager sets to true.
+reviewed_at
+DATETIME
+No
+Set when manager marks as reviewed
+
+
+Section 8 — Deliverables and Handoff Checklist
+When the prototype is complete, the developer should hand over all of the following. This checklist is also what the researcher (Dr. Haque) will use to verify the build before using it in field research.
+
+8.1 Must-have deliverables (non-negotiable for research use)
+Working web application — runs in a standard browser at localhost or a shared URL
+All 4 core screens functional: Welcome / Post Message / Employee Rating / Dashboard
+AITS formula implemented correctly as specified in Section 2
+10 sample messages pre-loaded as specified in Section 5
+HOP Tier and AI Role badges visible on all messages
+Flagged Messages list on dashboard showing messages with AITS below 5.0
+Source code in a shared folder (Google Drive or GitHub link)
+A one-page plain-English setup guide: how to run it locally and how to reset the data
+
+8.2 Optional but valuable
+Screen 5 — Governance Audit view with HOP policy reference and flagged archive
+CSV export of ratings for researcher analysis
+Figma design file or annotated screenshots for inclusion in thesis
+Short screen-recording demo video (3–5 minutes) showing both user journeys
+Deployed public URL (Render.com free tier) for remote demonstration
+
+8.3 What the developer does NOT need to build
+User authentication or login system
+Email notifications or real-time push alerts
+NLP or sentiment analysis engine — all scoring is simple arithmetic
+Mobile responsiveness — desktop browser only is sufficient
+Multi-language support — English only for prototype
+Any integration with Slack, Teams, or existing HR platforms
+
+Final note to the developer
+The research value of this prototype comes entirely from the data it collects — the AITS scores, the reaction tags, and the HOP tier distribution — not from its technical complexity. A clean, fast, stable build that works reliably during a 30-minute field demonstration is worth far more than an ambitious build with bugs. Please keep it simple, test the score formula carefully, and prioritise the dashboard panel over any optional features.
+
+
+— End of AITGF Developer Brief —
