@@ -19,7 +19,18 @@ if IS_VERCEL:
 else:
     DB_PATH = os.path.join(os.path.dirname(__file__), 'aitgf.db')
 
+TURSO_DB_URL = os.environ.get('TURSO_DATABASE_URL')
+TURSO_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
+
 def get_db_connection():
+    if TURSO_DB_URL and TURSO_TOKEN:
+        try:
+            import libsql_experimental as libsql
+            conn = libsql.connect(database=TURSO_DB_URL, auth_token=TURSO_TOKEN)
+            return conn
+        except ImportError:
+            pass
+
     if not os.path.exists(DB_PATH):
         init_and_seed_db(DB_PATH)
     conn = sqlite3.connect(DB_PATH)

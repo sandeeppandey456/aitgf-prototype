@@ -122,15 +122,19 @@ python test_backend.py
 
 ---
 
-## Vercel Deployment Guide
+## Data Persistence Guide
 
-The project is structured as a monorepo configured with `vercel.json` for single-click Vercel deployment:
+### 1. Local Persistence (Default)
+When running locally via `debug.bat` or `python app.py`, data is automatically stored in `backend/aitgf.db`. All messages, ratings, and flags **stay saved permanently** across sessions, browser restarts, and machine reboots.
 
-```bash
-# Run from project root folder
-npx vercel
-```
-*Note: SQLite automatically runs using serverless `/tmp/aitgf.db` with auto-seeding on Vercel cold starts.*
+### 2. Cloud Persistence on Vercel (Optional)
+To enable persistent database storage across sessions on Vercel:
+1. Create a free hosted SQLite database on [Turso](https://turso.tech/).
+2. Seed your Turso DB using `python seed.py`.
+3. Add two Environment Variables in your Vercel Project Settings:
+   - `TURSO_DATABASE_URL` = `libsql://your-db-name.turso.io`
+   - `TURSO_AUTH_TOKEN` = `your-turso-auth-token`
+4. The backend automatically switches to your persistent cloud database!
 
 ---
 
