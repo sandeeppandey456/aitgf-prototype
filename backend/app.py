@@ -12,6 +12,113 @@ CORS(app)
 
 from seed import init_and_seed_db
 
+import urllib.request
+import json
+
+class TursoRow(dict):
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return list(self.values())[key]
+        return super().__getitem__(key)
+
+class TursoCursor:
+    def __init__(self, db_url, token):
+        endpoint = db_url.replace("libsql://", "https://").rstrip('/')
+        if not endpoint.endswith('/v2/pipeline'):
+            endpoint += '/v2/pipeline'
+        self.url = endpoint
+        self.token = token
+        self.rowcount = 0
+        self.last_rows = []
+
+    def _execute_sql(self, sql, args=None):
+        stmt = {"sql": sql}
+        if args:
+            formatted_args = []
+            for a in args:
+                if a is None:
+                    formatted_args.append({"type": "null"})
+                elif isinstance(a, bool):
+                    formatted_args.append({"type": "integer", "value": "1" if a else "0"})
+                elif isinstance(a, (int, float)):
+                    formatted_args.append({"type": "float" if isinstance(a, float) else "integer", "value": str(a)})
+                else:
+                    formatted_args.append({"type": "text", "value": str(a)})
+            stmt["args"] = formatted_args
+
+        payload = {
+            "requests": [
+                {"type": "execute", "stmt": stmt},
+                {"type": "close"}
+            ]
+        }
+        
+        req = urllib.request.Request(
+            self.url,
+            data=json.dumps(payload).encode('utf-8'),
+            headers={
+                'Authorization': f'Bearer {self.token}',
+                'Content-Type': 'application/json'
+            }
+        )
+        with urllib.request.urlopen(req) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            
+        res = data['results'][0]['response']['result']
+        cols = [c['name'] for c in res.get('cols', [])]
+        rows = []
+        for r in res.get('rows', []):
+            row_vals = []
+            for item in r:
+                val = item.get('value')
+                if item.get('type') == 'integer' and val is not None:
+                    val = int(val)
+                elif item.get('type') == 'float' and val is not None:
+                    val = float(val)
+                row_vals.append(val)
+            rows.append(TursoRow(zip(cols, row_vals)))
+            
+        self.rowcount = res.get('affected_row_count', len(rows))
+        return rows
+
+    def execute(self, sql, args=None):
+        self.last_rows = self._execute_sql(sql, args or [])
+        return self
+
+    def executescript(self, script_sql):
+        statements = [s.strip() for s in script_sql.split(';') if s.strip()]
+        for stmt in statements:
+            self._execute_sql(stmt)
+        return self
+
+    def fetchall(self):
+        return self.last_rows
+
+    def fetchone(self):
+        return self.last_rows[0] if self.last_rows else None
+
+class TursoConn:
+    def __init__(self, db_url, token):
+        self.db_url = db_url
+        self.token = token
+
+    def cursor(self):
+        return TursoCursor(self.db_url, self.token)
+
+    def execute(self, sql, args=None):
+        cur = TursoCursor(self.db_url, self.token)
+        return cur.execute(sql, args)
+
+    def executescript(self, script):
+        cur = TursoCursor(self.db_url, self.token)
+        return cur.executescript(script)
+
+    def commit(self):
+        pass
+
+    def close(self):
+        pass
+
 IS_VERCEL = os.environ.get('VERCEL') == '1' or 'VERCEL_REGION' in os.environ
 
 if IS_VERCEL:
@@ -24,12 +131,7 @@ TURSO_TOKEN = os.environ.get('TURSO_AUTH_TOKEN')
 
 def get_db_connection():
     if TURSO_DB_URL and TURSO_TOKEN:
-        try:
-            import libsql_experimental as libsql
-            conn = libsql.connect(database=TURSO_DB_URL, auth_token=TURSO_TOKEN)
-            return conn
-        except ImportError:
-            pass
+        return TursoConn(TURSO_DB_URL, TURSO_TOKEN)
 
     if not os.path.exists(DB_PATH):
         init_and_seed_db(DB_PATH)
